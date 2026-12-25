@@ -6,8 +6,8 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a quick, rough 
 
 1. Looks for the missing details in your conversation, memory and project files.
 2. Asks up to 5 multiple-choice questions, all at once, about what is still unclear. If nothing is, it asks nothing.
-3. Writes a prompt with a role, context, task, constraints and format.
-4. Shows you the prompt and carries it out.
+3. Writes a prompt with a role, context, task, constraints, format and a check that proves the result is right. It states the goal and leaves the method open.
+4. Tells you in a line or two how it understood the task, carries it out, and closes with the result and the full prompt.
 
 If you ask for a prompt to use in another AI, you get only the prompt, with `[SQUARE BRACKETS]` around the parts to fill in each time.
 
