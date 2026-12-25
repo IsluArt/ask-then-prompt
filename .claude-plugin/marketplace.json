@@ -1,0 +1,7 @@
+{
+  "name": "isluart",
+  "owner": { "name": "IsluArt" },
+  "plugins": [
+    { "name": "ask-then-prompt", "source": "./" }
+  ]
+}

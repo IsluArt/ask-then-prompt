@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[ask-then-prompt] If this message is a task (not a short reply or an answer to your question), load and follow the ask-then-prompt skill.\""
+          }
+        ]
+      }
+    ]
+  }
+}

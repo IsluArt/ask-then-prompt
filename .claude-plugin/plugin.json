@@ -1,0 +1,4 @@
+{
+  "name": "ask-then-prompt",
+  "description": "Asks what is missing, writes the full prompt, then does the work"
+}

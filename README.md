@@ -40,42 +40,37 @@ The full version is at the end of [SKILL.md](SKILL.md).
 
 ## Install
 
-macOS, Linux or Git Bash:
+In Claude Code, run these one at a time:
 
-```bash
-git clone https://github.com/IsluArt/ask-then-prompt ~/.claude/skills/ask-then-prompt
+```
+/plugin marketplace add IsluArt/ask-then-prompt
+/plugin install ask-then-prompt@isluart
+/reload-plugins
 ```
 
-Windows PowerShell:
+The plugin also reminds Claude of the skill at each message, so it runs on every task. You can call it yourself with `/ask-then-prompt:ask-then-prompt`.
 
-```powershell
-git clone https://github.com/IsluArt/ask-then-prompt "$HOME\.claude\skills\ask-then-prompt"
+### Turn on automatic updates
+
+Claude Code keeps them off for plugins like this one until you turn them on, once: run `/plugin`, open **Marketplaces**, select **isluart** and enable auto-update.
+
+From then on, new versions download in the background and load the next time you start Claude Code.
+
+### If you installed it with git clone
+
+Your copy doesn't update by itself. To switch:
+
+1. Delete the `~/.claude/skills/ask-then-prompt` folder.
+2. If you added the `ask-then-prompt` hook to `~/.claude/settings.json`, remove it: the plugin brings its own.
+3. Install the plugin as above.
+
+If you keep the clone, `git pull` now brings the reminder too. To use the skill only when you call it, run `claude plugin disable ask-then-prompt@skills-dir`.
+
+### Uninstall
+
 ```
-
-Then start a new Claude Code session. You can call the skill with `/ask-then-prompt`, and Claude can also load it when it fits the request.
-
-### Run it on every task
-
-To have Claude reminded of the skill at each message, add this hook to `~/.claude/settings.json`. If the file already has a `hooks` section, merge it in.
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "echo \"[ask-then-prompt] If this message is a task (not a short reply or an answer to your question), load and follow the ask-then-prompt skill.\""
-          }
-        ]
-      }
-    ]
-  }
-}
+/plugin uninstall ask-then-prompt@isluart
 ```
-
-To stop it, remove the hook.
 
 ## License
 
