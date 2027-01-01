@@ -11,7 +11,11 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a quick, rough 
 
 If you ask for a prompt to use in another AI, you get only the prompt, with `[SQUARE BRACKETS]` around the parts to fill in each time.
 
-It replies in the language you write in.
+You can also give it a prompt that doesn't work well. It removes what gets in the way, changes only what causes the problem, and tells you what it changed.
+
+For prompts that will run on Claude, it uses Anthropic's current advice for Opus 5.6, Sonnet 5.6, Fable 5.2 and Haiku 5.5 ([references/claude-models.md](references/claude-models.md)).
+
+It replies in the language you write in. Prompts for image, video and music generators are the exception: those come out in English.
 
 ## Example
 
@@ -33,7 +37,9 @@ CONSTRAINTS
 - If the notes don't give an owner or a deadline, write "to be defined".
 
 NOTES
+<notes>
 [PASTE YOUR NOTES HERE]
+</notes>
 ```
 
 The full version is at the end of [SKILL.md](SKILL.md).

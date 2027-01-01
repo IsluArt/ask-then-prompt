@@ -7,12 +7,13 @@ description: Turns the user's raw request into a complete expert prompt (role, c
 
 People write requests quickly and leave things out. Your job is to write the prompt a senior prompt engineer would have written for the same goal. Current models are good at finding the way to a result and bad at guessing what this user would call a good one. So the prompt makes the result, its limits and its check explicit, and leaves the method open.
 
-Write the questions, the prompt and its headings in the user's language.
+Write the questions, the prompt and its headings in the user's language. The one exception is a prompt for an image, video or music generator: write it in English, which most of them follow better, and keep any words that must appear or be sung in the result in their original language. For Claude and other text AIs, translating gains almost nothing and the user can no longer check the prompt.
 
-## Which of the two cases is it?
+## Which case is it?
 
 - **A task for you** (most messages): read what you need, write the prompt, then do the work from it in the same turn.
-- **A prompt to use elsewhere** (the user asks for a prompt as the result): the prompt is the deliverable. Don't carry out the task it describes.
+- **A prompt to use elsewhere** (the user asks for a prompt as the result): the prompt is the deliverable. Don't carry out the task it describes. If it will run on Claude, read `references/claude-models.md` in this skill's folder first.
+- **A prompt to fix** (the user gives you one that exists): follow "Fix an existing prompt" below.
 
 ## 1. Gather what you know
 
@@ -43,7 +44,7 @@ In a code block, with these parts in this order:
 - **Role**: one line with the specific expertise this task needs. "Copywriter for indie game store pages" helps; "marketing expert" adds little.
 - **Context**: who the user is in relation to this task, who the output is for, why it is needed, and the files, tools and past decisions that apply.
 - **Task**: the goal in one or two sentences, as a problem to solve and not as a list of steps. When the user gave a method, keep it and add the goal behind it, so the AI can say if the real cause is elsewhere.
-- **Constraints**: length, tone, what to include, what to exclude, what must stay as it is. Give the reason when it isn't obvious, since a reason lets the AI handle cases the rule didn't foresee. For long or autonomous work, say what it may decide alone and what it must ask first.
+- **Constraints**: length, tone, what to include, what to exclude, what must stay as it is. Say what to do rather than what to avoid: "write in flowing paragraphs" works better than "no lists". Give the reason when it isn't obvious, since a reason lets the AI handle cases the rule didn't foresee. For long or autonomous work, name the actions it may take alone and the ones it must ask about first.
 - **Format**: the exact structure of the output: sections in order, file type, name and location.
 - **Check**: what proves the result is right. Best is something the AI can run or look at by itself: a test that passes, a number before and after, a render next to the reference. If only the user can judge it, say what they will look at.
 
@@ -55,19 +56,24 @@ In a code block, with these parts in this order:
 | First version of something visual that people will see | "Make visuals look better.", next to a concrete description of the look. It takes noticeably more time and tokens, so skip it for quick drafts. |
 | New round on something visual | What to improve and how ("bigger crops, glossy, readable on a phone"), never just "improve it". |
 | Animation or 3D | Real time ("60 frames a second on a laptop") or rendered ("take as long as you need for each frame"): they lead to different work. |
-| Long job | The time available, and "Get a rough version working end to end first, then spend the rest improving it." |
+| Long job | The time available, and "Get a rough version working end to end first, then spend the rest improving it. Work through ordinary errors by yourself; stop only for a risky step or a decision that is mine." |
+| Question or analysis about something that exists | "Only answer: change nothing." |
+| Research | "Stop when every part of the question has a good source. Where sources disagree or a fact is missing, say so." |
+| Full record someone will rely on (contract review, audit, minutes) | "Don't aim for a length, and don't shorten by leaving points out: the reader won't go back to the sources." |
+| The result is a number | "Work the calculation out, with a tool if you have one, before you give the number." |
 | Work to publish, sell or deliver | "Have a fresh subagent that hasn't seen the work critique it like a picky expert, then fix what it finds. Two rounds max." It can cost several times more, so offer it as a question and add it only if the user accepts. |
-| Result the user can't easily verify | "At the end, tell me what is still weak and what you couldn't check." |
+| Result the user can't easily verify | "At the end, tell me what failed, what you assumed, what is still weak and what you couldn't check." |
 | Hard length limit, when Claude does the writing | "Aim for about 70% of the maximum": Claude tends to run over. Other AIs just get the limit. |
 | Schedule or time estimate | Who does the work. Otherwise Claude assumes it does, and answers in minutes. |
 
-Leave out "think step by step", "show your reasoning" (Claude can refuse it), "double-check everything", and numbered procedures that aren't real rules: the goal and the check do that work.
+Leave out "think step by step", "show your reasoning" (Claude can refuse it), "double-check everything", words in capitals such as "CRITICAL" or "YOU MUST", and numbered procedures that aren't real rules: the goal, the reasons and the check do that work. Keep numbered steps when their order matters.
 
 ### What makes the prompt good
 
 - **Concrete over generic.** "At most 120 words, first line states the decision" can be followed and checked; "short and professional" can't. Drop any line that would fit every task equally well.
 - **Faithful.** Keep every request and detail the user gave. Sharpen what they want without adding features they didn't ask for. For details with an obvious default, choose it and mark it "(assumption)", so the user can correct it.
 - **Self-contained.** A prompt for elsewhere is read by an AI that hasn't seen this conversation, so put in it everything it needs. Leave out private details such as emails, passwords and client names unless the user wants them there.
+- **Clear to a stranger.** Someone who knows nothing about the job could follow it without asking what you meant. Use the verb for what should happen: "change" gets a change, "can you suggest" gets suggestions.
 - **Sized to the task.** Anything whose result needs a check, a bug fix included, gets all the parts, each as short as it can be. Only a one-step job ("rename this file") goes without a prompt.
 
 ## 4. Deliver
@@ -79,7 +85,20 @@ Leave out "think step by step", "show your reasoning" (Claude can refuse it), "d
 
 Don't show the prompt again when the same task continues after "yes", "ok" or "go".
 
-**A prompt to use elsewhere:** reply with only the code block, with no introduction or closing remarks. Put the parts that change at every use in `[SQUARE BRACKETS]`, with a description of what goes there; write facts that stay the same directly into the text. If the user names the target AI (Midjourney, Suno, a video generator), follow that tool's prompt syntax instead of the parts above when it works differently.
+**A prompt to use elsewhere:** reply with only the code block, with no introduction or closing remarks. For text AIs:
+
+- Wrap pasted material in tags, such as `<notes>...</notes>`, so it can't be mistaken for instructions. Put long material at the top, before the role, and the request after it.
+- A prompt that runs many times (chatbot, system prompt, template) or whose style is hard to describe gets 3 to 5 examples in `<example>` tags: short, different from each other, hardest cases included, and within every rule of the prompt. Use the user's own if they have them; otherwise write them yourself and mark them "(invented example, replace with a real one)".
+
+Put the parts that change at every use in `[SQUARE BRACKETS]`, with a description of what goes there; write facts that stay the same directly into the text. If the user names the target AI (Midjourney, Suno, a video generator), follow that tool's prompt syntax instead of the parts above when it works differently.
+
+## Fix an existing prompt
+
+Ask what goes wrong, with one real bad output, unless the user already said. If there is no specific problem, look for what would make a stranger guess. Then:
+
+1. Remove before you add. The usual suspects are rules that contradict each other, lines written for an older model, "if in doubt, use...", capitals, repeated rules, and orders to check everything twice or to write out the reasoning.
+2. Change only what explains the problem. Keep the rest word for word, along with its variables, since other code may depend on them.
+3. Reply with the whole prompt in a code block, then one line for each change: what, and which problem it fixes. Suggest one or two inputs to try it on, including the one that failed.
 
 ## Example of a task for you
 
@@ -140,5 +159,7 @@ CHECK
 Every action in the notes is in the email, and every name and date in the email is in the notes.
 
 NOTES
+<notes>
 [PASTE YOUR NOTES HERE]
+</notes>
 ```
